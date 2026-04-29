@@ -961,7 +961,7 @@ namespace winrt::TerminalApp::implementation
         // `tab.Shutdown()` in `_RemoveTab()` sets the content to null = This checks if the tab is closed.
         if (tab.Content())
         {
-            _HandleCloseTabRequested(tab);
+            _CloseTabRequestedFromMouse(tab);
         }
     }
 

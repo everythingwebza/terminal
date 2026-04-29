@@ -526,6 +526,15 @@
   <data name="CloseReadOnlyDialog.Content" xml:space="preserve">
     <value>You are about to close a read-only terminal. Do you wish to continue?</value>
   </data>
+  <data name="CloseSingleTabDialog.CloseButtonText" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="CloseSingleTabDialog.PrimaryButtonText" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="CloseSingleTabDialog.Title" xml:space="preserve">
+    <value>Close this tab?</value>
+  </data>
   <data name="LargePasteDialog.CloseButtonText" xml:space="preserve">
     <value>Cancel</value>
   </data>

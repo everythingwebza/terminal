@@ -914,6 +914,14 @@ namespace winrt::TerminalApp::implementation
     }
 
     // Method Description:
+    // - Displays a confirmation dialog before closing an individual tab via the
+    //   tab close button (X). Only invoked when "confirmCloseSingleTab" is true.
+    winrt::Windows::Foundation::IAsyncOperation<ContentDialogResult> TerminalPage::_ShowCloseSingleTabDialog()
+    {
+        return _ShowDialogHelper(L"CloseSingleTabDialog");
+    }
+
+    // Method Description:
     // - Displays a dialog to warn the user about the fact that the text that
     //   they are trying to paste contains the "new line" character which can
     //   have the effect of starting commands without the user's knowledge if
@@ -3515,8 +3523,40 @@ namespace winrt::TerminalApp::implementation
         const auto tabViewItem = eventArgs.Tab();
         if (auto tab{ _GetTabByTabViewItem(tabViewItem) })
         {
+            _CloseTabRequestedFromMouse(tab);
+        }
+    }
+
+    // Method Description:
+    // - Common entry point for tab-close gestures driven by the mouse (clicking
+    //   the tab's X button or middle-clicking the tab). Honors the
+    //   "confirmCloseSingleTab" setting; keyboard/action-driven close paths
+    //   bypass this and remain unaffected.
+    void TerminalPage::_CloseTabRequestedFromMouse(const winrt::TerminalApp::Tab& tab)
+    {
+        if (_settings.GlobalSettings().ConfirmCloseSingleTab())
+        {
+            _PromptCloseSingleTab(tab);
+        }
+        else
+        {
             _HandleCloseTabRequested(tab);
         }
+    }
+
+    // Method Description:
+    // - Prompts the user before closing a tab triggered by a mouse close gesture
+    //   (X button or middle-click). If the user confirms, hand off to the normal close path.
+    safe_void_coroutine TerminalPage::_PromptCloseSingleTab(winrt::TerminalApp::Tab tab)
+    {
+        const auto weak = get_weak();
+        const auto result = co_await _ShowCloseSingleTabDialog();
+        const auto strong = weak.get();
+        if (!strong || result != ContentDialogResult::Primary)
+        {
+            co_return;
+        }
+        _HandleCloseTabRequested(tab);
     }
 
     TermControl TerminalPage::_CreateNewControlAndContent(const Settings::TerminalSettingsCreateResult& settings, const ITerminalConnection& connection)
